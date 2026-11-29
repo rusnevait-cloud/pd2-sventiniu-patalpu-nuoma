@@ -505,6 +505,47 @@ section {
     margin: 0;
 }
 
+ul.venue-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.venues-section ul.venue-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.venue-item { margin: 0; }
+
+.venue-card {
+    height: 100%;
+    padding-bottom: 20px;
+}
+
+.venue-card > p,
+.venue-card > h3 {
+    padding: 0 20px;
+}
+
+.venue-card-image { display: block; }
+
+.image-placeholder {
+    display: flex;
+    height: 220px;
+    align-items: center;
+    justify-content: center;
+    background-color: #E3DAD0;
+    color: #57514E;
+    font-size: 14px;
+}
+
+.venue-category {
+    margin: 15px 0 6px;
+    color: #C85A32;
+    font-size: 13px;
+    font-weight: bold;
+}
+
 
 /* PATALPŲ FILTRAI */
 
@@ -848,4 +889,28 @@ table tbody tr:hover,
         padding: 35px 20px;
     }
 
+}
+
+
+/* ATASKAITA*/
+.report { padding: 20px 0; }
+.report-meta { color: #57514E; }
+.report-table caption { text-align: left; font-weight: bold; padding: 8px 0; }
+.report-summary { margin-top: 25px; padding: 20px; background-color: #FFFFFF; border: 1px solid #E3DAD0; border-radius: 10px; }
+.report-note { color: #57514E; font-size: 14px; }
+
+/* SPAUSDINIMAS */
+@media print {
+    .site-header,
+    .site-footer,
+    .no-print,
+    .btn {
+        display: none !important;
+    }
+
+    body { background: #FFFFFF; color: #000000; font-size: 12pt; }
+    .table-wrap { border: none; box-shadow: none; border-radius: 0; }
+    .report-summary { border: 1px solid #000000; }
+    .report-table th,
+    .report-table td { border: 1px solid #000000; padding: 6px; color: #000000; }
 }

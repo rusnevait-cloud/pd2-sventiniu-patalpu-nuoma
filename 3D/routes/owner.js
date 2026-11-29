@@ -67,6 +67,30 @@ router.get('/', (req, res) => {
   res.render('owner/venues', { title: 'Mano erdvės', venues });
 });
 
+// ATASKAITA (spausdinimui)
+router.get('/report', (req, res) => {
+  const rows = db.prepare(`
+    SELECT b.id, v.name AS venue_name, u.full_name AS customer_name,
+           b.start_time, b.end_time, b.guests, b.total_price_cents, b.status
+      FROM bookings b
+      JOIN venues v ON v.id = b.venue_id
+      JOIN users u  ON u.id = b.customer_id
+     WHERE v.owner_id = ?
+     ORDER BY b.start_time DESC`).all(req.user.id);
+
+  const counted = rows.filter((r) => ['confirmed', 'completed'].includes(r.status));
+  const totalCents = counted.reduce((sum, r) => sum + r.total_price_cents, 0);
+
+  res.render('owner/report', {
+    title: 'Rezervacijų ataskaita',
+    rows,
+    countedCount: counted.length,
+    totalCents,
+    generatedAt: new Date().toLocaleDateString('lt-LT'),
+    currentUser: req.user
+  });
+});
+
 // CREATE
 router.get('/new', (req, res) => {
   res.render('owner/venue-form', {

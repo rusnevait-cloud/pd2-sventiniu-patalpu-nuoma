@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<section class="report">
+  <h1>Rezervacijų ataskaita</h1>
+  <p class="report-meta">Sugeneruota: <%= generatedAt %> · Savininkas: <%= currentUser.name %></p>
+
+  <p class="no-print">
+    <button type="button" id="print-btn" class="btn btn-primary">Spausdinti</button>
+    <a href="/owner/venues" class="btn btn-secondary">Atgal</a>
+  </p>
+
+  <% if (rows.length === 0) { %>
+    <p class="empty-state">Jūsų erdvėms rezervacijų dar nėra.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="report-table">
+        <caption>Rezervacijos jūsų erdvėms</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nr.</th>
+            <th scope="col">Erdvė</th>
+            <th scope="col">Klientas</th>
+            <th scope="col">Pradžia</th>
+            <th scope="col">Pabaiga</th>
+            <th scope="col">Svečiai</th>
+            <th scope="col">Statusas</th>
+            <th scope="col">Suma</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% const labels = { pending: 'Laukiama', confirmed: 'Patvirtinta', completed: 'Įvykdyta', rejected: 'Atmesta', cancelled: 'Atšaukta' }; %>
+          <% rows.forEach(r => { %>
+            <tr>
+              <td><%= r.id %></td>
+              <td><%= r.venue_name %></td>
+              <td><%= r.customer_name %></td>
+              <td><%= r.start_time %></td>
+              <td><%= r.end_time %></td>
+              <td><%= r.guests %></td>
+              <td><%= labels[r.status] || r.status %></td>
+              <td><%= (r.total_price_cents / 100).toFixed(2) %> €</td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-summary">
+      <h2>Suvestinė</h2>
+      <p>Rezervacijų iš viso: <strong><%= rows.length %></strong></p>
+      <p>Į pajamas įskaičiuota (patvirtintos ir įvykdytos): <strong><%= countedCount %></strong></p>
+      <p>Bendros pajamos: <strong><%= (totalCents / 100).toFixed(2) %> €</strong></p>
+      <p class="report-note">Skaičiavimas: sumuojama kiekvienos rezervacijos suma (valandos × valandos kaina + 5 % aptarnavimo mokestis). Laukiančios, atmestos ir atšauktos rezervacijos neįskaičiuojamos.</p>
+    </div>
+  <% } %>
+</section>
+
+<script src="/js/print.js"></script>
+<%- include('../partials/footer') %>

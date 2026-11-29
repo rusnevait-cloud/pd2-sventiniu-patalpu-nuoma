@@ -36,32 +36,26 @@
         <p>Pagal pasirinktus filtrus erdvių nerasta. Pabandykite pakeisti paieškos kriterijus.</p>
       </div>
     <% } else { %>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Pavadinimas</th>
-              <th>Miestas</th>
-              <th>Kategorija</th>
-              <th>Talpa</th>
-              <th>Kaina/val.</th>
-              <th>Įvertinimas</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% venues.forEach(v => { %>
-              <tr>
-                <td><a href="/venues/<%= v.id %>"><strong><%= v.name %></strong></a></td>
-                <td><%= v.city %></td>
-                <td><%= v.category_name %></td>
-                <td><%= v.capacity %></td>
-                <td class="venue-price"><%= eur(v.price_per_hour_cents) %></td>
-                <td><%= v.avg_rating ? v.avg_rating.toFixed(1) + ' (' + v.review_count + ')' : '–' %></td>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
-      </div>
+      <ul class="venue-grid">
+        <% venues.forEach(v => { %>
+          <li class="venue-item">
+            <article class="venue-card">
+              <a href="/venues/<%= v.id %>" class="venue-card-image">
+                <% if (v.image_path) { %>
+                  <img src="<%= v.image_path %>" alt="<%= v.image_alt || v.name %>">
+                <% } else { %>
+                  <span class="image-placeholder">Nuotrauka netrukus</span>
+                <% } %>
+              </a>
+              <p class="venue-category"><%= v.category_name %></p>
+              <h3><a href="/venues/<%= v.id %>"><%= v.name %></a></h3>
+              <p><%= v.city %> · iki <%= v.capacity %> svečių</p>
+              <p><%= v.avg_rating ? '★ ' + v.avg_rating.toFixed(1) + ' (' + v.review_count + ')' : 'Įvertinimų dar nėra' %></p>
+              <p class="venue-price"><%= eur(v.price_per_hour_cents) %> / val.</p>
+            </article>
+          </li>
+        <% }) %>
+      </ul>
     <% } %>
   </div>
 </section>
