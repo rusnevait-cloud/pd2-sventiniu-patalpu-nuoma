@@ -48,6 +48,8 @@ const run = db.transaction(() => {
   img.run(2, '/seed-images/nemuno-terasa.jpg',  'Terasa prie Nemuno', 1);
   img.run(3, '/seed-images/ausra.jpg',          'Konferencijų salė', 1);
   img.run(4, '/seed-images/garsas.jpg',         'Klubo scena', 1);
+  img.run(5, '/seed-images/kiemelis-zole.jpg',  'Kiemelis „Žolė“', 1);
+  img.run(6, '/seed-images/pazaislis.jpg',      'Dvaro svetainė „Pažaislis“', 1);
 
   // total = valandos * kaina + 5 % aptarnavimo mokestis
   const b = db.prepare(`INSERT INTO bookings (id, venue_id, customer_id, start_time, end_time, guests,

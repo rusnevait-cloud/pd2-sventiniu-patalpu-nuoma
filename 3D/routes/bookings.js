@@ -4,6 +4,8 @@ const db = require('../db');
 const { requireRole } = require('../middleware/common');
 const router = express.Router();
 
+const DAY_HOURS = 8; // viena rezervacija = vienos dienos nuoma (8 val.)
+
 function validate(body, venue) {
   const errors = {};
   const v = {
@@ -15,14 +17,6 @@ function validate(body, venue) {
   if (!/^\d{1,5}$/.test(v.guests) || +v.guests < 1 || +v.guests > venue.capacity) errors.guests = `Svečių skaičius: nuo 1 iki ${venue.capacity}.`;
   return { errors, values: v };
 }
-  const today = new Date().toISOString().slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date) || isNaN(Date.parse(v.date)) || v.date < today) errors.date = 'Pasirinkite šiandienos ar vėlesnę datą.';
-  if (!TIME_RE.test(v.start)) errors.start = 'Neteisingas pradžios laikas.';
-  if (!TIME_RE.test(v.end)) errors.end = 'Neteisingas pabaigos laikas.';
-  if (!errors.start && !errors.end && toMin(v.end) <= toMin(v.start)) errors.end = 'Pabaiga turi būti vėlesnė už pradžią.';
-  if (!/^\d{1,5}$/.test(v.guests) || +v.guests < 1 || +v.guests > venue.capacity) errors.guests = `Svečių skaičius: nuo 1 iki ${venue.capacity}.`;
-  return { errors, values: v };
-
 
 function loadVenue(req, res, next) {
   const venue = db.prepare('SELECT id, name, city, capacity, price_per_hour_cents, is_published FROM venues WHERE id = ?').get(req.params.id);
