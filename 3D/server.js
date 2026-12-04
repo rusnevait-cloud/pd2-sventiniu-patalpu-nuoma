@@ -50,6 +50,7 @@ app.use(csrfProtection);
 
 app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/venues'));
+app.use('/', require('./routes/bookings'));
 app.use('/owner/venues', require('./routes/owner'));
 app.use('/admin', require('./routes/admin'));
 

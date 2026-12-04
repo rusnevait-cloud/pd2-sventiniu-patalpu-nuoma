@@ -21,6 +21,8 @@
       <a href="/venues">Erdvės</a>
       <% if (currentUser) { %>
         <% if (currentUser.role === 'owner') { %><a href="/owner/venues">Mano erdvės</a><% } %>
+        <% if (currentUser.role === 'customer') { %><a href="/my/bookings">Mano rezervacijos</a><% } %>
+        <% if (currentUser.role === 'owner') { %><a href="/owner/bookings">Gautos rezervacijos</a><% } %>
         <% if (currentUser.role === 'admin') { %>
           <a href="/admin">Admin</a>
           <a href="/admin/users">Naudotojai</a>

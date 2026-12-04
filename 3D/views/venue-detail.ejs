@@ -1,13 +1,67 @@
 <%- include('partials/header') %>
-<h1><%= venue.name %></h1>
-<% if (!venue.is_published) { %><p><em>Ši erdvė dar nepublikuota (matote tik jūs).</em></p><% } %>
-<p><%= venue.category_name %> · <%= venue.city %> · iki <%= venue.capacity %> svečių · <%= eur(venue.price_per_hour_cents) %>/val.</p>
-<p>Savininkas: <%= venue.owner_name %></p>
-<p><%= venue.description || '' %></p>
-<h2>Patogumai</h2>
-<% if (amenities.length) { %><ul><% amenities.forEach(a => { %><li><%= a.name %></li><% }) %></ul><% } else { %><p>Nenurodyta.</p><% } %>
-<h2>Atsiliepimai</h2>
-<% if (reviews.length) { reviews.forEach(r => { %>
-  <p><strong><%= r.rating %>/5</strong> – <%= r.full_name %>: <%= r.comment || '' %></p>
-<% }) } else { %><p>Atsiliepimų dar nėra.</p><% } %>
+
+<article class="venue-detail">
+  <a href="/venues" class="back-link">&larr; Visos erdvės</a>
+
+  <figure class="venue-hero">
+    <% if (images.length) { %>
+      <img src="<%= images[0].file_path %>" alt="<%= images[0].alt_text || venue.name %>">
+    <% } else { %>
+      <span class="image-placeholder venue-hero-placeholder">Nuotrauka netrukus</span>
+    <% } %>
+  </figure>
+
+  <% if (images.length > 1) { %>
+    <ul class="venue-gallery">
+      <% images.slice(1).forEach(img => { %>
+        <li><img src="<%= img.file_path %>" alt="<%= img.alt_text || venue.name %>"></li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <header class="venue-detail-header">
+    <p class="venue-category"><%= venue.category_name %></p>
+    <h1><%= venue.name %></h1>
+    <p class="venue-detail-meta"><%= venue.city %> · iki <%= venue.capacity %> svečių · Savininkas: <%= venue.owner_name %></p>
+    <p class="venue-price"><%= eur(venue.price_per_hour_cents) %> / val.</p>
+    <% if (currentUser && currentUser.role === 'customer') { %>
+  <a href="/venues/<%= venue.id %>/book" class="btn btn-primary">Rezervuoti</a>
+<% } else if (!currentUser) { %>
+  <a href="/login" class="btn btn-secondary">Prisijunkite, kad rezervuotumėte</a>
+<% } %>
+  </header>
+
+  <section class="detail-block">
+    <h2>Apie erdvę</h2>
+    <p><%= venue.description || 'Aprašymas nepateiktas.' %></p>
+  </section>
+
+  <section class="detail-block">
+    <h2>Patogumai</h2>
+    <% if (amenities.length === 0) { %>
+      <p>Nenurodyta.</p>
+    <% } else { %>
+      <ul class="amenity-list">
+        <% amenities.forEach(a => { %><li><%= a.name %></li><% }) %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="detail-block">
+    <h2>Atsiliepimai</h2>
+    <% if (reviews.length === 0) { %>
+      <p>Atsiliepimų dar nėra.</p>
+    <% } else { %>
+      <ul class="review-list">
+        <% reviews.forEach(r => { %>
+          <li class="review-item">
+            <p><strong><%= r.full_name %></strong> · ★ <%= r.rating %>/5</p>
+            <p><%= r.comment %></p>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</article>
+
 <%- include('partials/footer') %>

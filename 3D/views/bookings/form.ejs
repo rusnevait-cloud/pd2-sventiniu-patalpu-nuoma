@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+
+<div class="form-page">
+  <div class="form-box">
+    <h1>Rezervacija: <%= venue.name %></h1>
+    <p><%= venue.city %> · iki <%= venue.capacity %> svečių</p>
+    <p>Kaina už dieną: <strong><%= eur(venue.price_per_hour_cents * 8) %></strong> (8 val. × <%= eur(venue.price_per_hour_cents) %> + 5 % aptarnavimo mokestis)</p>
+
+    <form method="post" action="/venues/<%= venue.id %>/book">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-field">
+        <label for="date">Data</label>
+        <input type="date" id="date" name="date" value="<%= values.date %>" required>
+        <% if (errors.date) { %><p class="error" role="alert"><%= errors.date %></p><% } %>
+      </div>
+
+      <div class="form-field">
+        <label for="guests">Svečių skaičius</label>
+        <input type="number" id="guests" name="guests" value="<%= values.guests %>" required min="1" max="<%= venue.capacity %>">
+        <% if (errors.guests) { %><p class="error" role="alert"><%= errors.guests %></p><% } %>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Rezervuoti</button>
+        <a href="/venues/<%= venue.id %>" class="btn btn-secondary">Atšaukti</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

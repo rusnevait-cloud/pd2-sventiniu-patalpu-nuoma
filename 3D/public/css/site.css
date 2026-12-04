@@ -914,3 +914,106 @@ table tbody tr:hover,
     .report-table th,
     .report-table td { border: 1px solid #000000; padding: 6px; color: #000000; }
 }
+
+.venue-detail {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 0 40px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.venue-hero {
+    margin: 0 0 15px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.venue-hero img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+}
+
+.venue-hero-placeholder {
+    height: 420px;
+}
+
+.venue-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 0 0 25px;
+    padding: 0;
+    list-style: none;
+}
+
+.venue-gallery img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.venue-detail-header h1 {
+    margin: 0 0 8px;
+}
+
+.venue-detail-meta {
+    margin: 0 0 8px;
+    color: #57514E;
+}
+
+.detail-block {
+    margin-top: 20px;
+    padding: 25px;
+    background-color: #FFFFFF;
+    border: 1px solid #E3DAD0;
+    border-radius: 10px;
+}
+
+.detail-block h2 {
+    margin-top: 0;
+}
+
+.amenity-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.amenity-list li {
+    padding: 8px 16px;
+    background-color: #F6F1EA;
+    border: 1px solid #E3DAD0;
+    border-radius: 30px;
+}
+
+.review-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.review-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #EFE9E1;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 550px) {
+    .venue-hero img,
+    .venue-hero-placeholder {
+        height: 240px;
+    }
+}

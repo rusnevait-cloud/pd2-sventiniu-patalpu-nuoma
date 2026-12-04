@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+
+<h1>Mano rezervacijos</h1>
+
+<% const labels = { pending: 'Laukiama', confirmed: 'Patvirtinta', completed: 'Įvykdyta', rejected: 'Atmesta', cancelled: 'Atšaukta' }; %>
+
+<% if (bookings.length === 0) { %>
+  <div class="empty-state">
+    <p>Rezervacijų dar neturite.</p>
+    <p><a href="/venues" class="btn btn-primary">Peržiūrėti erdves</a></p>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="data-table">
+      <caption class="visually-hidden">Mano rezervacijos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Erdvė</th>
+          <th scope="col">Data</th>
+          <th scope="col">Svečiai</th>
+          <th scope="col">Suma</th>
+          <th scope="col">Statusas</th>
+          <th scope="col">Savininkas</th>
+          <th scope="col">Veiksmai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach(b => { %>
+          <tr>
+            <td><a href="/venues/<%= b.venue_id %>"><%= b.venue_name %></a></td>
+            <td><%= b.start_time.slice(0, 10) %></td>
+            <td><%= b.guests %></td>
+            <td><%= eur(b.total_price_cents) %></td>
+            <td><%= labels[b.status] || b.status %></td>
+            <td><%= b.owner_name %><% if (b.owner_phone) { %><br><%= b.owner_phone %><% } %></td>
+            <td>
+              <% if (b.status === 'pending' || b.status === 'confirmed') { %>
+                <form method="post" action="/my/bookings/<%= b.id %>/cancel" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-secondary">Atšaukti</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

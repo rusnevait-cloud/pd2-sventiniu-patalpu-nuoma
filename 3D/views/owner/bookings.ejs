@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+
+<h1>Gautos rezervacijos</h1>
+
+<% const labels = { pending: 'Laukiama', confirmed: 'Patvirtinta', completed: 'Įvykdyta', rejected: 'Atmesta', cancelled: 'Atšaukta' }; %>
+
+<% if (bookings.length === 0) { %>
+  <div class="empty-state"><p>Rezervacijų jūsų erdvėms dar nėra.</p></div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="data-table">
+      <caption class="visually-hidden">Gautos rezervacijos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Erdvė</th>
+          <th scope="col">Klientas</th>
+          <th scope="col">Kontaktai</th>
+          <th scope="col">Pradžia</th>
+          <th scope="col">Pabaiga</th>
+          <th scope="col">Svečiai</th>
+          <th scope="col">Suma</th>
+          <th scope="col">Statusas</th>
+          <th scope="col">Veiksmai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach(b => { %>
+          <tr>
+            <td><%= b.venue_name %></td>
+            <td><%= b.customer_name %></td>
+            <td><%= b.customer_email %><% if (b.customer_phone) { %><br><%= b.customer_phone %><% } %></td>
+            <td><%= b.start_time %></td>
+            <td><%= b.end_time %></td>
+            <td><%= b.guests %></td>
+            <td><%= eur(b.total_price_cents) %></td>
+            <td><%= labels[b.status] || b.status %></td>
+            <td class="table-actions">
+              <% if (b.status === 'pending') { %>
+                <form method="post" action="/owner/bookings/<%= b.id %>/status" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="status" value="confirmed">
+                  <button type="submit" class="btn btn-primary">Patvirtinti</button>
+                </form>
+                <form method="post" action="/owner/bookings/<%= b.id %>/status" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="btn btn-secondary">Atmesti</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

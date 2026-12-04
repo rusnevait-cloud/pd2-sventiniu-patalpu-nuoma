@@ -25,8 +25,10 @@ router.get('/venues', (req, res) => {
   
   const venues = db.prepare(`
     SELECT v.id, v.name, v.city, v.capacity, v.price_per_hour_cents,
-           c.name AS category_name, r.avg_rating, COALESCE(r.review_count, 0) AS review_count
-      FROM venues v
+           c.name AS category_name,
+           (SELECT file_path FROM venue_images WHERE venue_id = v.id AND is_main = 1 LIMIT 1) AS image_path,
+           (SELECT alt_text  FROM venue_images WHERE venue_id = v.id AND is_main = 1 LIMIT 1) AS image_alt,
+           r.avg_rating, COALESCE(r.review_count, 0) AS review_count      FROM venues v
       JOIN categories c ON c.id = v.category_id
       LEFT JOIN (SELECT venue_id, AVG(rating) AS avg_rating, COUNT(*) AS review_count
                    FROM reviews WHERE is_hidden = 0 GROUP BY venue_id) r ON r.venue_id = v.id
@@ -57,6 +59,7 @@ router.get('/venues/:id(\\d+)', (req, res, next) => {
   res.render('venue-detail', {
     title: venue.name,
     venue,
+    images: db.prepare('SELECT file_path, alt_text FROM venue_images WHERE venue_id = ? ORDER BY is_main DESC, id').all(venue.id),
     amenities: db.prepare('SELECT a.name FROM amenities a JOIN venue_amenities va ON va.amenity_id = a.id WHERE va.venue_id = ? ORDER BY a.name').all(venue.id),
     reviews: db.prepare(`SELECT r.rating, r.comment, u.full_name FROM reviews r JOIN users u ON u.id = r.customer_id
                           WHERE r.venue_id = ? AND r.is_hidden = 0 ORDER BY r.created_at DESC`).all(venue.id)
