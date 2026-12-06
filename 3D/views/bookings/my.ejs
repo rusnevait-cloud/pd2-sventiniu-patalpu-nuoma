@@ -38,6 +38,11 @@
                   <button type="submit" class="btn btn-danger btn-sm">Atšaukti</button>
                 </form>
               <% } %>
+              <% if (b.can_review) { %>
+                <a href="/my/bookings/<%= b.id %>/review" class="btn btn-primary btn-sm">Rašyti atsiliepimą</a>
+              <% } else if (b.review_count > 0) { %>
+                <span class="hint">Atsiliepimas parašytas</span>
+              <% } %>
             </td>
           </tr>
         <% }) %>

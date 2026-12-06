@@ -58,6 +58,8 @@ app.use(csrfProtection);
 app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/venues'));
 app.use('/', require('./routes/bookings'));
+// review
+app.use('/', require('./routes/reviews').router);
 app.use('/owner/venues', require('./routes/owner'));
 app.use('/owner/venues', require('./routes/photos').router);
 app.use('/owner/venues', require('./routes/report'));

@@ -2,6 +2,8 @@
 const express = require('express');
 const db = require('../db');
 const { requireRole, httpError } = require('../middleware/common');
+// review
+const { canReview } = require('./reviews');
 const router = express.Router();
 
 const HOURS_PER_DAY = 8;      
@@ -144,12 +146,17 @@ router.get('/my/bookings', requireRole('customer'), (req, res) => {
   const bookings = db.prepare(`
     SELECT b.id, b.start_time, b.guests, b.total_price_cents, b.status,
            v.id AS venue_id, v.name AS venue_name,
-           u.full_name AS owner_name, u.phone AS owner_phone
+           u.full_name AS owner_name, u.phone AS owner_phone,
+           (SELECT COUNT(*) FROM reviews r WHERE r.booking_id = b.id) AS review_count
       FROM bookings b
       JOIN venues v ON v.id = b.venue_id
       JOIN users u ON u.id = v.owner_id
      WHERE b.customer_id = ?
      ORDER BY b.start_time DESC`).all(req.user.id);
+  // review
+  for (const booking of bookings) {
+    booking.can_review = canReview(booking);
+  }
   res.render('bookings/my', { title: 'Mano rezervacijos', bookings });
 });
 
