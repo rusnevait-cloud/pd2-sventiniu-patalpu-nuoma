@@ -1,8 +1,10 @@
 <%- include('../partials/header') %>
-<a href="/owner/venues/report" class="btn btn-secondary">Rezervacijų ataskaita</a>
 <h1>Mano erdvės</h1>
-<p><a href="/owner/venues/new">+ Nauja erdvė</a></p>
-<table border="1" cellpadding="4">
+<div class="page-actions">
+  <a href="/owner/venues/new" class="btn btn-primary">+ Nauja erdvė</a>
+  <a href="/owner/venues/report" class="btn btn-secondary">Rezervacijų ataskaita</a>
+</div>
+<div class="table-wrap"><table class="data-table">
   <tr><th>Pavadinimas</th><th>Miestas</th><th>Kategorija</th><th>Talpa</th><th>Kaina/val.</th><th>Būsena</th><th>Rezervacijos</th><th>Veiksmai</th></tr>
   <% venues.forEach(v => { %>
   <tr>
@@ -11,9 +13,9 @@
     <td><%= eur(v.price_per_hour_cents) %></td>
     <td><%= v.is_published ? 'Publikuota' : 'Laukia patvirtinimo' %></td>
     <td><%= v.booking_count %></td>
-    <td><a href="/owner/venues/<%= v.id %>/edit">Redaguoti</a> | <a href="/owner/venues/<%= v.id %>/delete">Šalinti</a></td>
+    <td><div class="row-actions"><a href="/owner/venues/<%= v.id %>/edit" class="btn btn-secondary btn-sm">Redaguoti</a> <a href="/owner/venues/<%= v.id %>/edit#nuotraukos" class="btn btn-secondary btn-sm">Nuotraukos</a> <a href="/owner/venues/<%= v.id %>/delete" class="btn btn-danger btn-sm">Šalinti</a></div></td>
   </tr>
   <% }) %>
-</table>
+</table></div>
 <% if (!venues.length) { %><p>Erdvių dar neturite.</p><% } %>
 <%- include('../partials/footer') %>

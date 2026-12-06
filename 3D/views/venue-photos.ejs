@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+
+<div class="photos-page">
+  <a href="/venues/<%= venue.id %>" class="back-link">&larr; Atgal į „<%= venue.name %>“</a>
+  <h1>Visos nuotraukos (<%= images.length %>)</h1>
+
+  <% if (images.length === 0) { %>
+    <p>Nuotraukų dar nėra.</p>
+  <% } else { %>
+    <div class="photo-grid">
+      <% images.forEach((image, index) => { %>
+        <a href="/venues/<%= venue.id %>/photos/<%= index + 1 %>" class="photo-grid-item">
+          <img src="<%= image.file_path %>" alt="<%= image.alt_text || venue.name %>" loading="lazy">
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

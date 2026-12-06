@@ -11,13 +11,20 @@
 
       <div class="form-field">
         <label for="date">Data</label>
-        <input type="date" id="date" name="date" value="<%= values.date %>" required>
+        <input type="date" id="date" name="date" value="<%= values.date %>" required
+               data-busy="<%= JSON.stringify(busyDates) %>">
+        <div id="booking-calendar" class="booking-calendar" hidden></div>
         <% if (errors.date) { %><p class="error" role="alert"><%= errors.date %></p><% } %>
       </div>
 
       <div class="form-field">
         <label for="guests">Svečių skaičius</label>
-        <input type="number" id="guests" name="guests" value="<%= values.guests %>" required min="1" max="<%= venue.capacity %>">
+        <div class="guest-stepper">
+          <button type="button" class="stepper-btn" id="guests-minus" aria-label="Mažiau svečių">−</button>
+          <input type="number" id="guests" name="guests" value="<%= values.guests %>" required min="1" max="<%= venue.capacity %>" inputmode="numeric" placeholder="0">
+          <button type="button" class="stepper-btn" id="guests-plus" aria-label="Daugiau svečių">+</button>
+        </div>
+        <p class="hint">Nuo 1 iki <%= venue.capacity %> svečių.</p>
         <% if (errors.guests) { %><p class="error" role="alert"><%= errors.guests %></p><% } %>
       </div>
 
@@ -29,4 +36,6 @@
   </div>
 </div>
 
+<script src="/js/booking-calendar.js"></script>
+<script src="/js/guest-stepper.js"></script>
 <%- include('../partials/footer') %>

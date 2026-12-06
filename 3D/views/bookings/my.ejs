@@ -2,8 +2,6 @@
 
 <h1>Mano rezervacijos</h1>
 
-<% const labels = { pending: 'Laukiama', confirmed: 'Patvirtinta', completed: 'Įvykdyta', rejected: 'Atmesta', cancelled: 'Atšaukta' }; %>
-
 <% if (bookings.length === 0) { %>
   <div class="empty-state">
     <p>Rezervacijų dar neturite.</p>
@@ -31,13 +29,13 @@
             <td><%= b.start_time.slice(0, 10) %></td>
             <td><%= b.guests %></td>
             <td><%= eur(b.total_price_cents) %></td>
-            <td><%= labels[b.status] || b.status %></td>
+            <td><%= statusLabels[b.status] %></td>
             <td><%= b.owner_name %><% if (b.owner_phone) { %><br><%= b.owner_phone %><% } %></td>
             <td>
               <% if (b.status === 'pending' || b.status === 'confirmed') { %>
                 <form method="post" action="/my/bookings/<%= b.id %>/cancel" class="inline-form">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                  <button type="submit" class="btn btn-secondary">Atšaukti</button>
+                  <button type="submit" class="btn btn-danger btn-sm">Atšaukti</button>
                 </form>
               <% } %>
             </td>

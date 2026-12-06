@@ -2,8 +2,6 @@
 
 <h1>Gautos rezervacijos</h1>
 
-<% const labels = { pending: 'Laukiama', confirmed: 'Patvirtinta', completed: 'Įvykdyta', rejected: 'Atmesta', cancelled: 'Atšaukta' }; %>
-
 <% if (bookings.length === 0) { %>
   <div class="empty-state"><p>Rezervacijų jūsų erdvėms dar nėra.</p></div>
 <% } else { %>
@@ -33,18 +31,18 @@
             <td><%= b.end_time %></td>
             <td><%= b.guests %></td>
             <td><%= eur(b.total_price_cents) %></td>
-            <td><%= labels[b.status] || b.status %></td>
+            <td><%= statusLabels[b.status] %></td>
             <td class="table-actions">
               <% if (b.status === 'pending') { %>
                 <form method="post" action="/owner/bookings/<%= b.id %>/status" class="inline-form">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="status" value="confirmed">
-                  <button type="submit" class="btn btn-primary">Patvirtinti</button>
+                  <button type="submit" class="btn btn-primary btn-sm">Patvirtinti</button>
                 </form>
                 <form method="post" action="/owner/bookings/<%= b.id %>/status" class="inline-form">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="status" value="rejected">
-                  <button type="submit" class="btn btn-secondary">Atmesti</button>
+                  <button type="submit" class="btn btn-danger btn-sm">Atmesti</button>
                 </form>
               <% } %>
             </td>

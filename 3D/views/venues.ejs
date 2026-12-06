@@ -12,14 +12,14 @@
         <input name="q" placeholder="Pavadinimas" value="<%= filters.q %>" maxlength="60">
         <select name="city">
           <option value="">Visi miestai</option>
-          <% cities.forEach(c => { %>
-            <option value="<%= c %>" <%= filters.city === c ? 'selected' : '' %>><%= c %></option>
+          <% cities.forEach(row => { %>
+            <option value="<%= row.city %>" <%= filters.city === row.city ? 'selected' : '' %>><%= row.city %></option>
           <% }) %>
         </select>
         <select name="category">
           <option value="">Visos kategorijos</option>
           <% categories.forEach(c => { %>
-            <option value="<%= c.id %>" <%= String(filters.category) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+            <option value="<%= c.id %>" <%= filters.category === c.id ? 'selected' : '' %>><%= c.name %></option>
           <% }) %>
         </select>
         <input type="number" name="min_capacity" min="1" max="10000" placeholder="Min. talpa" value="<%= filters.min_capacity %>">
@@ -49,8 +49,12 @@
               </a>
               <p class="venue-category"><%= v.category_name %></p>
               <h3><a href="/venues/<%= v.id %>"><%= v.name %></a></h3>
-              <p><%= v.city %> · iki <%= v.capacity %> svečių</p>
-              <p><%= v.avg_rating ? '★ ' + v.avg_rating.toFixed(1) + ' (' + v.review_count + ')' : 'Įvertinimų dar nėra' %></p>
+              <p class="venue-meta"><%= v.city %> · iki <%= v.capacity %> svečių</p>
+              <% if (v.avg_rating) { %>
+                <p class="venue-meta">★ <%= v.avg_rating.toFixed(1) %> (<%= v.review_count %>)</p>
+              <% } else { %>
+                <p class="venue-meta">Įvertinimų dar nėra</p>
+              <% } %>
               <p class="venue-price"><%= eur(v.price_per_hour_cents) %> / val.</p>
             </article>
           </li>

@@ -3,20 +3,35 @@
 <article class="venue-detail">
   <a href="/venues" class="back-link">&larr; Visos erdvės</a>
 
-  <figure class="venue-hero">
-    <% if (images.length) { %>
-      <img src="<%= images[0].file_path %>" alt="<%= images[0].alt_text || venue.name %>">
-    <% } else { %>
-      <span class="image-placeholder venue-hero-placeholder">Nuotrauka netrukus</span>
-    <% } %>
-  </figure>
+  <% if (images.length > 0) { %>
+    <%# Galerija: didelė nuotrauka, rodyklės ir miniatiūros. Perjungimą valdo /js/gallery.js %>
+    <section class="gallery" id="gallery" aria-label="Erdvės nuotraukos">
+      <div class="gallery-stage">
+        <a href="/venues/<%= venue.id %>/photos/1" id="gallery-link">
+          <img id="gallery-image" class="gallery-main" src="<%= images[0].file_path %>" alt="<%= images[0].alt_text || venue.name %>">
+        </a>
+        <% if (images.length > 1) { %>
+          <button type="button" class="gallery-arrow gallery-prev" id="gallery-prev" aria-label="Ankstesnė nuotrauka">‹</button>
+          <button type="button" class="gallery-arrow gallery-next" id="gallery-next" aria-label="Kita nuotrauka">›</button>
+        <% } %>
+        <span class="gallery-counter" id="gallery-counter">1 / <%= images.length %></span>
+        <a href="/venues/<%= venue.id %>/photos" class="btn btn-secondary btn-sm gallery-all">Visos nuotraukos (<%= images.length %>)</a>
+      </div>
 
-  <% if (images.length > 1) { %>
-    <ul class="venue-gallery">
-      <% images.slice(1).forEach(img => { %>
-        <li><img src="<%= img.file_path %>" alt="<%= img.alt_text || venue.name %>"></li>
-      <% }) %>
-    </ul>
+      <% if (images.length > 1) { %>
+        <div class="gallery-thumbs">
+          <% images.forEach((image, index) => { %>
+            <button type="button" class="gallery-thumb" data-src="<%= image.file_path %>" data-alt="<%= image.alt_text || venue.name %>">
+              <img src="<%= image.file_path %>" alt="" loading="lazy">
+            </button>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  <% } else { %>
+    <div class="venue-hero">
+      <span class="image-placeholder venue-hero-placeholder">Nuotrauka netrukus</span>
+    </div>
   <% } %>
 
   <header class="venue-detail-header">
@@ -25,10 +40,10 @@
     <p class="venue-detail-meta"><%= venue.city %> · iki <%= venue.capacity %> svečių · Savininkas: <%= venue.owner_name %></p>
     <p class="venue-price"><%= eur(venue.price_per_hour_cents) %> / val.</p>
     <% if (currentUser && currentUser.role === 'customer') { %>
-  <a href="/venues/<%= venue.id %>/book" class="btn btn-primary">Rezervuoti</a>
-<% } else if (!currentUser) { %>
-  <a href="/login" class="btn btn-secondary">Prisijunkite, kad rezervuotumėte</a>
-<% } %>
+      <a href="/venues/<%= venue.id %>/book" class="btn btn-primary">Rezervuoti</a>
+    <% } else if (!currentUser) { %>
+      <a href="/login" class="btn btn-secondary">Prisijunkite, kad rezervuotumėte</a>
+    <% } %>
   </header>
 
   <section class="detail-block">
@@ -64,4 +79,5 @@
   </section>
 </article>
 
+<script src="/js/gallery.js"></script>
 <%- include('partials/footer') %>

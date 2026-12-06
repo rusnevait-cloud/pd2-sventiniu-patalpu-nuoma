@@ -153,3 +153,6 @@ vite.config.ts.timestamp-*
 data.sqlite
 data.sqlite-wal
 data.sqlite-shm
+# Įkeltos nuotraukos
+public/uploads/venues/*
+!public/uploads/venues/.gitkeep

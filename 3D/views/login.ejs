@@ -1,11 +1,17 @@
 <%- include('partials/header') %>
-<h1>Prisijungimas</h1>
-<% if (error) { %><p role="alert"><strong><%= error %></strong></p><% } %>
-<form method="post" action="/login">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <p><label>El. paštas<br><input type="email" name="email" value="<%= email %>" required maxlength="254"></label></p>
-  <p><label>Slaptažodis<br><input type="password" name="password" required maxlength="128"></label></p>
-  <button type="submit">Prisijungti</button>
-</form>
+<div class="login-page">
+  <div class="login-box">
+    <h1>Prisijungimas</h1>
+    <% if (error) { %><p class="flash flash-error" role="alert"><strong><%= error %></strong></p><% } %>
+    <form method="post" action="/login">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="login-field"><label for="email">El. paštas</label>
+        <input type="email" id="email" name="email" value="<%= email %>" required maxlength="254"></div>
+      <div class="login-field"><label for="password">Slaptažodis</label>
+        <input type="password" id="password" name="password" required maxlength="128"></div>
+      <button type="submit" class="btn btn-primary">Prisijungti</button>
+    </form>
+    <p class="login-text">Neturite paskyros? <a href="/register">Registruokitės čia</a>.</p>
+  </div>
+</div>
 <%- include('partials/footer') %>
-

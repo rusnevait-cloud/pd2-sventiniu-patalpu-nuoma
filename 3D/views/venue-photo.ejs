@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+
+<div class="photo-viewer">
+  <div class="photo-viewer-top">
+    <a href="/venues/<%= venue.id %>/photos" class="back-link">&larr; Visos nuotraukos</a>
+    <span class="photo-viewer-count"><%= number %> / <%= total %></span>
+  </div>
+
+  <div class="photo-viewer-stage">
+    <% if (total > 1) { %>
+      <a href="/venues/<%= venue.id %>/photos/<%= previousNumber %>" class="gallery-arrow gallery-prev" aria-label="Ankstesnė nuotrauka">‹</a>
+    <% } %>
+    <img src="<%= image.file_path %>" alt="<%= image.alt_text || venue.name %>">
+    <% if (total > 1) { %>
+      <a href="/venues/<%= venue.id %>/photos/<%= nextNumber %>" class="gallery-arrow gallery-next" aria-label="Kita nuotrauka">›</a>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -4,8 +4,8 @@
   <h1>Rezervacijų ataskaita</h1>
   <p class="report-meta">Sugeneruota: <%= generatedAt %> · Savininkas: <%= currentUser.name %></p>
 
-  <p class="no-print">
-    <button type="button" id="print-btn" class="btn btn-primary">Spausdinti</button>
+  <p class="page-actions">
+    <a href="/owner/venues/report.pdf" target="_blank" rel="noopener" class="btn btn-primary">Atsisiųsti PDF</a>
     <a href="/owner/venues" class="btn btn-secondary">Atgal</a>
   </p>
 
@@ -28,7 +28,6 @@
           </tr>
         </thead>
         <tbody>
-          <% const labels = { pending: 'Laukiama', confirmed: 'Patvirtinta', completed: 'Įvykdyta', rejected: 'Atmesta', cancelled: 'Atšaukta' }; %>
           <% rows.forEach(r => { %>
             <tr>
               <td><%= r.id %></td>
@@ -37,8 +36,8 @@
               <td><%= r.start_time %></td>
               <td><%= r.end_time %></td>
               <td><%= r.guests %></td>
-              <td><%= labels[r.status] || r.status %></td>
-              <td><%= (r.total_price_cents / 100).toFixed(2) %> €</td>
+              <td><%= statusLabels[r.status] %></td>
+              <td><%= eur(r.total_price_cents) %></td>
             </tr>
           <% }) %>
         </tbody>
@@ -49,11 +48,10 @@
       <h2>Suvestinė</h2>
       <p>Rezervacijų iš viso: <strong><%= rows.length %></strong></p>
       <p>Į pajamas įskaičiuota (patvirtintos ir įvykdytos): <strong><%= countedCount %></strong></p>
-      <p>Bendros pajamos: <strong><%= (totalCents / 100).toFixed(2) %> €</strong></p>
-      <p class="report-note">Skaičiavimas: sumuojama kiekvienos rezervacijos suma (valandos × valandos kaina + 5 % aptarnavimo mokestis). Laukiančios, atmestos ir atšauktos rezervacijos neįskaičiuojamos.</p>
+      <p>Bendros pajamos: <strong><%= eur(totalCents) %></strong></p>
+      <p class="report-note">Skaičiavimas: sumuojama kiekvienos rezervacijos suma (8 val. × valandos kaina + 5 % aptarnavimo mokestis). Laukiančios, atmestos ir atšauktos rezervacijos neįskaičiuojamos.</p>
     </div>
   <% } %>
 </section>
 
-<script src="/js/print.js"></script>
 <%- include('../partials/footer') %>

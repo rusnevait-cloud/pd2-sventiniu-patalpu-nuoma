@@ -1,30 +1,94 @@
 <%- include('../partials/header') %>
+<div class="form-page">
+<div class="form-box">
 <h1><%= title %></h1>
 <form method="post" action="<%= action %>">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <p><label>Pavadinimas<br><input name="name" value="<%= values.name %>" required minlength="3" maxlength="120"></label>
-    <% if (errors.name) { %><br><strong><%= errors.name %></strong><% } %></p>
-  <p><label>Kategorija<br>
-    <select name="category_id" required>
+  <div class="form-field"><label for="f-name">Pavadinimas</label>
+    <input id="f-name" name="name" value="<%= values.name %>" required minlength="3" maxlength="120">
+    <% if (errors.name) { %><p class="error" role="alert"><%= errors.name %></p><% } %></div>
+  <div class="form-field"><label for="f-cat">Kategorija</label>
+    <select id="f-cat" name="category_id" required>
       <option value="">– pasirinkite –</option>
       <% categories.forEach(c => { %><option value="<%= c.id %>" <%= String(values.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
-    </select></label>
-    <% if (errors.category_id) { %><br><strong><%= errors.category_id %></strong><% } %></p>
-  <p><label>Miestas<br><input name="city" value="<%= values.city %>" required maxlength="60"></label>
-    <% if (errors.city) { %><br><strong><%= errors.city %></strong><% } %></p>
-  <p><label>Talpa (žmonių)<br><input type="number" name="capacity" value="<%= values.capacity %>" required min="1" max="10000"></label>
-    <% if (errors.capacity) { %><br><strong><%= errors.capacity %></strong><% } %></p>
-  <p><label>Kaina už valandą (€)<br><input name="price" value="<%= values.price %>" required inputmode="decimal"></label>
-    <% if (errors.price) { %><br><strong><%= errors.price %></strong><% } %></p>
-  <p><label>Aprašymas<br><textarea name="description" rows="5" cols="50" maxlength="2000"><%= values.description %></textarea></label>
-    <% if (errors.description) { %><br><strong><%= errors.description %></strong><% } %></p>
-  <fieldset>
+    </select>
+    <% if (errors.category_id) { %><p class="error" role="alert"><%= errors.category_id %></p><% } %></div>
+  <div class="form-field"><label for="f-city">Miestas</label>
+    <select id="f-city" name="city" required>
+      <option value="">– pasirinkite miestą –</option>
+      <% if (values.city && !allCities.includes(values.city)) { %><option value="<%= values.city %>" selected><%= values.city %></option><% } %>
+      <optgroup label="Populiariausi">
+        <% popularCities.forEach(c => { %><option value="<%= c %>" <%= values.city === c ? 'selected' : '' %>><%= c %></option><% }) %>
+      </optgroup>
+      <optgroup label="Visi Lietuvos miestai">
+        <% allCities.forEach(c => { %><option value="<%= c %>" <%= values.city === c && !popularCities.includes(c) ? 'selected' : '' %>><%= c %></option><% }) %>
+      </optgroup>
+    </select>
+    <% if (errors.city) { %><p class="error" role="alert"><%= errors.city %></p><% } %></div>
+  <div class="form-field"><label for="f-cap">Talpa (žmonių)</label>
+    <input id="f-cap" type="number" name="capacity" value="<%= values.capacity %>" required min="1" max="10000">
+    <% if (errors.capacity) { %><p class="error" role="alert"><%= errors.capacity %></p><% } %></div>
+  <div class="form-field"><label for="f-price">Kaina už valandą (€)</label>
+    <input id="f-price" name="price" value="<%= values.price %>" required inputmode="decimal">
+    <% if (errors.price) { %><p class="error" role="alert"><%= errors.price %></p><% } %></div>
+  <div class="form-field"><label for="f-desc">Aprašymas</label>
+    <textarea id="f-desc" name="description" rows="5" maxlength="2000"><%= values.description %></textarea>
+    <% if (errors.description) { %><p class="error" role="alert"><%= errors.description %></p><% } %></div>
+  <fieldset class="checkbox-grid">
     <legend>Patogumai</legend>
     <% amenities.forEach(a => { %>
-      <label><input type="checkbox" name="amenities" value="<%= a.id %>" <%= values.amenities.includes(String(a.id)) ? 'checked' : '' %>> <%= a.name %></label><br>
+      <label><input type="checkbox" name="amenities" value="<%= a.id %>" <%= values.amenities.includes(String(a.id)) ? 'checked' : '' %>> <%= a.name %></label>
     <% }) %>
-    <% if (errors.amenities) { %><strong><%= errors.amenities %></strong><% } %>
+    <% if (errors.amenities) { %><p class="error"><%= errors.amenities %></p><% } %>
   </fieldset>
-  <p><button type="submit">Išsaugoti</button> <a href="<%= backUrl %>">Atšaukti</a></p>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Išsaugoti</button>
+    <a href="<%= backUrl %>" class="btn btn-secondary">Atšaukti</a>
+  </div>
 </form>
+</div>
+
+<% if (venueId) { %>
+<section class="form-box" id="nuotraukos">
+  <h2>Nuotraukos</h2>
+  <p class="hint">Pirmoji (pagrindinė) nuotrauka rodoma kataloge. Klientai erdvės puslapyje matys visas nuotraukas galerijoje.</p>
+
+  <% if (images.length) { %>
+    <ul class="photo-list">
+      <% images.forEach(img => { %>
+        <li class="photo-item<%= img.is_main ? ' is-main' : '' %>">
+          <img src="<%= img.file_path %>" alt="<%= img.alt_text || '' %>">
+          <% if (img.is_main) { %><span class="photo-badge">Pagrindinė</span><% } %>
+          <div class="row-actions">
+            <% if (!img.is_main) { %>
+              <form method="post" action="/owner/venues/<%= venueId %>/images/<%= img.id %>/main" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-secondary btn-sm">Padaryti pagrindine</button>
+              </form>
+            <% } %>
+            <form method="post" action="/owner/venues/<%= venueId %>/images/<%= img.id %>/delete" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-danger btn-sm">Šalinti</button>
+            </form>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p>Nuotraukų dar nėra.</p>
+  <% } %>
+
+  <form method="post" action="/owner/venues/<%= venueId %>/images?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" class="photo-upload">
+    <div class="form-field">
+      <label for="photos">Įkelti naujas nuotraukas</label>
+      <input type="file" id="photos" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
+      <p class="hint">JPG, PNG arba WEBP, iki 5 MB kiekviena, iki 10 vienu kartu (iš viso iki <%= maxImages %>).</p>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Įkelti nuotraukas</button>
+    </div>
+  </form>
+</section>
+<% } %>
+</div>
 <%- include('../partials/footer') %>
