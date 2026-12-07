@@ -1,71 +1,98 @@
-# VenueBook – šventinių patalpų nuoma
+# VenueBook: švenčių patalpų nuomos sistema
 
-Stack: Node.js, Express, SQLite (better-sqlite3), EJS šablonai, bcryptjs, express-session, helmet, multer (nuotraukų įkėlimas), pdfkit (PDF ataskaita).
+PD2 projektas: web aplikacija su integruota duomenų baze (VU Kauno fakultetas, 2026).
 
-## Paleidimas
-    npm install
-    npm run seed        # sukuria data.sqlite su pradiniais duomenimis
-    npm start           # http://localhost:3000
+Svetainė, kurioje klientai ieško ir rezervuoja šventėms bei renginiams skirtas erdves, savininkai skelbia ir valdo savo erdves, o administratorius jas tvirtina ir prižiūri naudotojus.
 
-Testiniai naudotojai (slaptažodis `Slaptazodis123!`):
-`admin@venue.lt`, `owner@venue.lt`, `tomas@venue.lt` (savininkai), `customer@venue.lt`.
-Produkcijoje nustatykite `SESSION_SECRET=...` ir `NODE_ENV=production` (įjungia `secure` slapuką, reikia HTTPS).
+## Komanda ir atsakomybės
 
-## Failų struktūra
-
-| Failas | Ką daro |
+| Narys | Atsakomybė |
 |---|---|
-| `server.js` | Express nustatymai, sesijos, saugumo antraštės, maršrutų prijungimas, 404 ir klaidų puslapis |
-| `db/index.js`, `db/schema.sql`, `db/seed.js` | Duomenų bazės prisijungimas, lentelės, pradiniai duomenys |
-| `middleware/common.js` | Bendros funkcijos: `eur()`, būsenų pavadinimai, CSRF apsauga, `requireLogin`, `requireRole` |
-| `middleware/owner-venue.js` | `loadOwnVenue` – patikrina, ar erdvė priklauso prisijungusiam savininkui |
-| `middleware/login-limiter.js` | Prisijungimo bandymų limitas (5 klaidos → 15 min. blokavimas) |
-| `routes/auth.js` | Registracija, prisijungimas, atsijungimas |
-| `routes/venues.js` | Pradžia, erdvių katalogas su filtru, erdvės puslapis, nuotraukų galerija |
-| `routes/bookings.js` | Kliento rezervacijos (forma, užimtos datos, atšaukimas) ir savininko „Gautos rezervacijos“ |
-| `routes/owner.js` | Savininko erdvių CRUD (sąrašas, kūrimas, redagavimas, šalinimas) |
-| `routes/photos.js` | Erdvės nuotraukų įkėlimas, pagrindinė nuotrauka, šalinimas |
-| `routes/report.js` | Rezervacijų ataskaita puslapyje ir PDF failas |
-| `routes/admin.js` | Administratorius: naudotojai, erdvių patvirtinimas |
-| `data/lt-cities.js` | Lietuvos miestų sąrašas erdvės formai |
-| `public/js/booking-calendar.js` | Rezervacijos kalendorius (užimtos dienos pilkos) |
-| `public/js/guest-stepper.js` | Svečių skaičiaus „−“ / „+“ mygtukai |
-| `public/js/gallery.js` | Erdvės puslapio galerijos rodyklės ir miniatiūros |
-| `public/css/site.css` | Visi stiliai (suskirstyti skyriais) |
-| `views/` | EJS šablonai (HTML puslapiai) |
+| Rusnė Vaitekūnaitė | Naudotojo sąsaja (EJS šablonai, CSS, prisitaikymas, spausdinimo ataskaita), testų matrica, validavimas, dokumentacija |
+| Tumas Gaidamavičius | Duomenų bazė, serverio logika, autentifikavimas, saugumas |
 
-## Reikalavimai ir kur jie įgyvendinti
-| Reikalavimas | Kur |
+Kontaktai: [PAPILDYTI: el. paštas]
+
+## Technologijos
+
+| Dalis | Technologija |
 |---|---|
-| 9 susietos lentelės, PK/FK, CHECK, UNIQUE, NOT NULL | `db/schema.sql` |
-| 1:N ryšiai | users→venues, categories→venues, venues→bookings, bookings→reviews |
-| M:N ryšys | venues↔amenities (`venue_amenities`) |
-| Pagrindinis CRUD (venues) | `routes/owner.js`, `/owner/venues` |
-| Registracija / prisijungimas / atsijungimas | `routes/auth.js` |
-| bcrypt (cost 12), sesijos ID regeneravimas, httpOnly+sameSite slapukas | `routes/auth.js`, `server.js` |
-| Prisijungimo bandymų limitas | `middleware/login-limiter.js` |
-| Rolės (owner/customer/admin) + savininko taisyklė | `requireRole`, `loadOwnVenue` |
-| CSRF žetonai visose POST formose | `middleware/common.js` |
-| Parametrizuotos užklausos (SQL injection) | visur `?` parametrai |
-| XSS: išvesties koduotė | EJS `<%= %>` |
-| Serverio validacija, klaidos prie laukų, įvesties išsaugojimas | `validateVenue()`, `validateBooking()`, registracija |
-| Post/Redirect/Get, flash pranešimai | visi POST keliai |
-| Šalinimas su patvirtinimo puslapiu | `/owner/venues/:id/delete`, `/admin/users/:id/delete` |
-| Select/checkbox vietoje FK ID įvedimo | `views/owner/venue-form.ejs` |
-| Kombinuotas filtras (4 kriterijai) | `/venues` |
-| Skaičiavimas: vidutinis įvertinimas, ataskaitos pajamos | `/venues` (AVG), `routes/report.js` |
-| Ataskaita PDF | `/owner/venues/report.pdf` |
-| Nuotraukų įkėlimas ir galerija | `routes/photos.js`, `/venues/:id/photos` |
+| Serveris | Node.js v24.13.1, Express |
+| Šablonai | EJS (HTML), vienas išorinis CSS failas |
+| Duomenų bazė | SQLite (better-sqlite3) |
+| Saugumas | bcryptjs, express-session, helmet |
+| Versijų valdymas | Git, GitHub |
 
-## Nuorodų vientisumo taisyklės
-- `bookings.venue_id`, `venues.owner_id`, `venues.category_id` → **RESTRICT**: negalima ištrinti erdvės, turinčios rezervacijų (išsaugoma istorija); aplikacija rodo suprantamą pranešimą.
-- `venue_amenities`, `venue_images`, `availability_blocks` → **CASCADE**: priklauso tik erdvei, be jos neturi prasmės.
-- `PRAGMA foreign_keys = ON` įjungiama `db/index.js` (SQLite pagal nutylėjimą jų netikrina).
+Visų paketų versijos yra `3D/package.json`. [PAPILDYTI: pakeisti, jei naudojate kitas versijas.]
 
-## Sąmoninga denormalizacija
-`bookings.price_snapshot_cents`, `service_fee_cents`, `total_price_cents` – kad vėlesnis kainos pakeitimas nepakeistų jau sudarytos rezervacijos sumos.
-Pinigai saugomi centais (INTEGER), kad nebūtų slankiojo kablelio klaidų.
+## Diegimas ir paleidimas (lokaliai)
 
-## Pastabos
-- `db/seed.js` nurodo nuotrauką `/seed-images/rotuses-sale-2.jpg`, kurios nėra `public/seed-images/` aplanke – įdėkite failą arba ištrinkite nuotrauką per erdvės redagavimą.
-- Sesijos laikomos serverio atmintyje (MemoryStore) – perkrovus serverį visi atjungiami.
+Reikia įdiegto Node.js. Projekto aplanke:
+
+```bash
+cd 3D
+npm install
+npm run seed
+npm start
+```
+
+Atidarykite http://localhost:3000.
+
+- `npm run seed` įkelia demonstracinius duomenis (jei duomenų bazėje jau yra duomenų, nieko nekeičia).
+- `npm run reset` išvalo duomenų bazę, po jo vėl paleiskite `npm run seed`.
+- Duomenų bazės failas (`data.sqlite`) sukuriamas automatiškai ir į Git nededamas.
+- Konfigūracija: pasirinktinai aplinkos kintamieji `PORT` ir `SESSION_SECRET`. Jei `SESSION_SECRET` nenurodytas, sugeneruojamas laikinas (sesijos dingsta perkrovus serverį).
+
+Universiteto prieglobos nenaudojame, programa demonstruojama lokaliai (localhost).
+
+## Demonstracinės paskyros
+
+Slaptažodis visoms: `Slaptazodis123!`
+
+| Vaidmuo | El. paštas |
+|---|---|
+| Administratorius | admin@venue.lt |
+| Savininkas | owner@venue.lt (taip pat tomas@venue.lt) |
+| Klientas | customer@venue.lt (taip pat ieva@venue.lt, mantas@venue.lt) |
+
+- Slaptažodis: *Slaptazodis123!*/
+- Tai tik demonstraciniai duomenys, tikri slaptažodžiai nenaudojami.
+
+## Pagrindinės funkcijos
+
+- Erdvių katalogas su paieška ir filtrais (pavadinimas, miestas, kategorija, minimali talpa), erdvės puslapis
+- Registracija, prisijungimas, atsijungimas
+- Erdvių CRUD (savininkas): kūrimas, redagavimas, šalinimas su patvirtinimu
+- Rezervacijos užklausa (data ir svečių skaičius), jos atšaukimas, savininko patvirtinimas ar atmetimas
+- Kainos skaičiavimas (8 val. × valandos kaina + 5 % aptarnavimo mokestis)
+- Savininko pajamų ataskaita spausdinimui / PDF (`/owner/venues/report`)
+- Administratoriaus erdvių patvirtinimas ir naudotojų peržiūra
+
+## Prieigos teisių lygiai
+
+| Vaidmuo | Prieiga |
+|---|---|
+| Svečias | Katalogas, erdvės puslapis, registracija, prisijungimas |
+| Klientas | Rezervacijos kūrimas, „Mano rezervacijos“ |
+| Savininkas | Savo erdvės, gautos rezervacijos, ataskaita (tik savo duomenys) |
+| Administratorius | Visos erdvės, naudotojai, erdvių patvirtinimas |
+
+## Testavimas
+
+Testuota rankiniu būdu pagal testų matricą (`docs/`), apimančią sėkmingus scenarijus, netinkamą įvestį ir neleistiną prieigą. Automatizuotų testų komandų nėra.
+
+## Žinomi apribojimai
+
+- Nuotraukos pridedamos per pradinius duomenis, per formą neįkeliamos
+- Rezervacija yra vienos dienos užklausa (be valandų pasirinkimo)
+- Neįgyvendinti atsiliepimai, profilis, užimtumo blokavimas, kategorijų valdymas per sąsają
+
+## Trečiųjų šalių ištekliai ir paketai
+
+- Paketai: express, ejs, better-sqlite3, bcryptjs, express-session, helmet (MIT / panašios atviros licencijos)
+- Šriftas: DM Sans (Google Fonts, Open Font License)
+-Nuotraukos
+
+## Dirbtinio intelekto pagalba
+
+Dirbtinio intelekto deklaravimas: generatyvinis DI (Claude) buvo naudotas kaip mokymosi pagalba: užduoties reikalavimų paaiškinimui, darbo plano sudarymui, klaidų paieškai bei rezervacijos ir ataskaitos maršrutų parengimui ar kitoms koncultacijoms. Visi pateikti atsakymai peržiūrėti, ištestuoti ir pritaikyti pačių autorių.
