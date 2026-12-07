@@ -11,7 +11,7 @@ Svetainė, kurioje klientai ieško ir rezervuoja šventėms bei renginiams skirt
 | Rusnė Vaitekūnaitė | Naudotojo sąsaja (EJS šablonai, CSS, prisitaikymas, spausdinimo ataskaita), testų matrica, validavimas, dokumentacija |
 | Tumas Gaidamavičius | Duomenų bazė, serverio logika, autentifikavimas, saugumas |
 
-Kontaktai: [PAPILDYTI: el. paštas]
+Kontaktai: rusne.vaitekunaite@knf.stud.vu.lt ir tumas.gaidamavicius@knf.stud.vu.lt
 
 ## Technologijos
 
@@ -23,7 +23,7 @@ Kontaktai: [PAPILDYTI: el. paštas]
 | Saugumas | bcryptjs, express-session, helmet |
 | Versijų valdymas | Git, GitHub |
 
-Visų paketų versijos yra `3D/package.json`. [PAPILDYTI: pakeisti, jei naudojate kitas versijas.]
+Visų paketų versijos yra `3D/package.json`. 
 
 ## Diegimas ir paleidimas (lokaliai)
 
@@ -47,7 +47,7 @@ Universiteto prieglobos nenaudojame, programa demonstruojama lokaliai (localhost
 
 ## Demonstracinės paskyros
 
-Slaptažodis visoms: `Slaptazodis123!`
+Slaptažodis admin, owner, customer paskyroms: `Slaptazodis123!`
 
 | Vaidmuo | El. paštas |
 |---|---|
@@ -55,7 +55,6 @@ Slaptažodis visoms: `Slaptazodis123!`
 | Savininkas | owner@venue.lt (taip pat tomas@venue.lt) |
 | Klientas | customer@venue.lt (taip pat ieva@venue.lt, mantas@venue.lt) |
 
-- Slaptažodis: *Slaptazodis123!*/
 - Tai tik demonstraciniai duomenys, tikri slaptažodžiai nenaudojami.
 
 ## Pagrindinės funkcijos
